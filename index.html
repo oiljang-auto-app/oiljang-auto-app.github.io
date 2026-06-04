@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="ko">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f7a93b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>오일장 비서</title>
+<link rel="stylesheet" as="style" crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
+<style>
+:root { --primary: #f7a93b; --primary-dark: #e09730; --danger: #d9534f; --success: #00c474; }
+* { margin: 0; padding: 0; box-sizing: border-box;
+    font-family: 'Pretendard', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+body {
+  background: linear-gradient(-45deg, #e0f7fa, #4facfe, #00f2fe, #ffecd2, #fcb69f);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  min-height: 100vh;
+  color: #1a1a1a;
+  display: flex; justify-content: center; align-items: flex-start;
+}
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.container {
+  width: 100%; max-width: 460px; min-height: 100vh;
+  padding: 24px 16px;
+  display: flex; flex-direction: column;
+}
+@media (min-width: 500px) {
+  .container {
+    min-height: 850px; margin: 40px auto;
+    border-radius: 36px;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.15),
+                inset 0 0 0 1px rgba(255,255,255,0.6),
+                inset 0 0 20px rgba(255,255,255,0.5);
+    padding: 36px 22px;
+  }
+}
+
+/* 헤더 */
+.header { display: flex; flex-direction: column; align-items: center;
+          margin-bottom: 20px; }
+.title-box { display: flex; align-items: center; justify-content: center;
+             gap: 12px; margin-bottom: 6px; }
+.title-box h1 { font-size: 24px; font-weight: 800; color: #111;
+                letter-spacing: -0.5px; text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+                display: flex; align-items: center; gap: 8px; }
+/* 야자수 (Twemoji SVG) — 박스/그림자 없이 통통한 일러스트만 */
+.palm-icon { width: 1.4em; height: 1.4em;
+             vertical-align: middle;
+             border-radius: 0; box-shadow: none; border: none;
+             background: transparent; flex-shrink: 0; }
+#userDisplay { font-size: 14px; font-weight: 700; color: #333;
+               text-shadow: 0 1px 2px rgba(255,255,255,0.5); margin-top: 4px; }
+
+/* 글래스 카드 */
+.card {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  border-left: 1px solid rgba(255, 255, 255, 0.95);
+  border-right: 1px solid rgba(255, 255, 255, 0.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 22px;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 24px rgba(31, 38, 135, 0.08);
+}
+/* 매물 목록 카드는 더 밝게 — 글씨 가독성 우선 */
+.card.bright { background: rgba(255, 255, 255, 0.88); }
+.section-title { font-size: 13px; font-weight: 700; color: #444;
+                 margin-bottom: 10px; letter-spacing: -0.2px; }
+
+/* 입력 */
+.input-row { display: flex; align-items: center; gap: 10px; }
+input[type=text] {
+  flex: 1; padding: 14px 16px; font-size: 16px;
+  border: none; border-radius: 14px;
+  background: rgba(255,255,255,0.85);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+  outline: none;
+}
+input[type=text]:focus { background: #fff; box-shadow: 0 0 0 2px var(--primary); }
+
+/* 버튼 — 메인 비서앱 패턴: 3D 그라데이션 + 입체 shadow */
+.btn { padding: 18px 22px; font-size: 17px; font-weight: 800; color: #fff;
+       background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+       border: none; border-radius: 16px;
+       cursor: pointer;
+       box-shadow: 0 8px 24px rgba(0, 114, 255, 0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+       transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+       white-space: nowrap;
+       text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+       display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn:active:not(:disabled) { transform: scale(0.97) translateY(2px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.btn.fullwidth { width: 100%; padding: 20px; font-size: 18px; }
+/* 빨강 — 중지/취소 (코랄) */
+.btn.danger {
+  background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+  box-shadow: 0 8px 24px rgba(255, 8, 68, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+}
+/* 회색 — 로그아웃/취소 */
+.btn.ghost {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  color: #333; text-shadow: none;
+  box-shadow: 0 6px 18px rgba(195, 207, 226, 0.4), inset 0 1px 0 rgba(255,255,255,0.8);
+  border: 1px solid rgba(0,0,0,0.05);
+}
+/* 노랑 — 매물 불러오기 */
+.btn.yellow {
+  background: linear-gradient(135deg, #ffd54f 0%, #ffab00 100%);
+  color: #4e3400; text-shadow: none;
+  box-shadow: 0 8px 24px rgba(255, 171, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.7);
+}
+/* 청록 — 보조 액션 */
+.btn.green {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  color: #0b5a26; text-shadow: none;
+  box-shadow: 0 8px 24px rgba(67, 233, 123, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+/* PC 연결 상태 배지 */
+.pc-badge { display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.75); padding: 6px 12px;
+            border-radius: 14px; font-size: 12px; font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.04); margin-top: 4px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; }
+.dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+.dot.offline { background: #aaa; }
+
+/* 상태 카드 */
+#status-card { display: none; }
+#status-card.active { display: block; }
+.status-msg { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 6px; }
+.status-current { font-size: 13px; color: #555; margin-bottom: 10px;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progress-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #444; }
+progress { flex: 1; height: 10px; border-radius: 5px; }
+progress::-webkit-progress-bar { background: rgba(0,0,0,0.08); border-radius: 5px; }
+progress::-webkit-progress-value { background: var(--primary); border-radius: 5px; transition: width 0.3s; }
+
+/* 매물 목록 — 가독성 우선. 매물명 잘리면 전체를 좌우 스크롤로 같이 끌어서 끝까지 봄 */
+.listings { max-height: 420px; overflow: auto; padding: 4px 0;
+            -webkit-overflow-scrolling: touch; }
+/* 매물 불러오는 중 — 매물 목록 영역 통째로 spinner 박스로 교체 */
+.refresh-overlay {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 240px; padding: 30px 20px; gap: 14px;
+  background: rgba(255,255,255,0.65);
+  border-radius: 14px;
+  text-align: center;
+}
+.refresh-overlay .spin { font-size: 42px; animation: refresh-spin 1.6s linear infinite; }
+.refresh-overlay .msg { font-size: 17px; font-weight: 700; color: #222; }
+.refresh-overlay .sub { font-size: 14px; font-weight: 500; color: #666; }
+@keyframes refresh-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.listings-inner { display: table; min-width: 100%; }
+.matter { display: flex; align-items: center; gap: 10px; padding: 12px 4px;
+          border-bottom: 1px solid rgba(0,0,0,0.08); font-size: 17px;
+          width: max-content; min-width: 100%;
+          transition: background 0.15s; }
+.matter:last-child { border-bottom: none; }
+.matter:hover { background: rgba(0,0,0,0.02); }
+.matter input[type=checkbox] {
+  width: 24px; height: 24px; accent-color: var(--primary);
+  flex-shrink: 0; cursor: pointer;
+}
+.matter .idx { min-width: 28px; color: #888; font-size: 14px;
+               font-variant-numeric: tabular-nums; font-weight: 700;
+               flex-shrink: 0; }
+.matter .name { flex: none; white-space: nowrap; color: #111;
+                font-weight: 700; font-size: 17px; line-height: 1.4; }
+.matter .badge { font-size: 12px; padding: 4px 9px; border-radius: 11px;
+                 flex-shrink: 0; font-weight: 700; margin-left: auto;
+                 position: sticky; right: 0;
+                 background-color: rgba(255,255,255,0.95); }
+.matter .badge.보류 { background: rgba(0,0,0,0.1); color: #555; }
+.matter .badge.진행중 { background: rgba(0,196,116,0.85); color: #fff; }
+.summary { font-size: 15px; color: #333; padding: 12px 4px 2px; text-align: right; font-weight: 600; }
+.summary b { color: #111; font-weight: 800; }
+
+/* 옵션 */
+.options-row { display: flex; align-items: center; gap: 12px; padding: 4px 0;
+               font-size: 14px; color: #333; }
+.options-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.options-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--primary); }
+.retry-row { display: flex; align-items: center; gap: 12px; padding: 8px 0 4px;
+             font-size: 14px; color: #333; }
+.retry-row span { white-space: nowrap; }
+input[type=range] { flex: 1; accent-color: var(--primary); }
+
+/* 진행/로그 통합 영역 — 매물 목록처럼 좌우/상하 스크롤 */
+.log { max-height: 420px; min-height: 140px; overflow: auto;
+       -webkit-overflow-scrolling: touch;
+       font-size: 14px; line-height: 1.6;
+       background: rgba(0,0,0,0.04); padding: 10px 14px; border-radius: 12px;
+       color: #222; }
+.log-line { padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06);
+            white-space: nowrap; }  /* 한 줄로 — 가로 스크롤 */
+.log-line:last-child { border-bottom: none; }
+.log-line { padding: 2px 0; }
+.progress-mini { display: flex; align-items: center; gap: 10px; font-size: 14px;
+                 color: #222; font-weight: 700; margin-bottom: 10px; }
+.progress-mini progress { flex: 1; height: 8px; border-radius: 4px; }
+#log-progress-row.hidden { display: none; }
+
+/* 토스트 */
+.toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+         background: rgba(0,0,0,0.82); color: #fff; padding: 12px 22px;
+         border-radius: 24px; font-size: 13px; font-weight: 600;
+         opacity: 0; pointer-events: none; transition: opacity 0.2s;
+         z-index: 100; max-width: 90%; text-align: center; }
+.toast.show { opacity: 1; }
+
+/* 푸터 */
+.footer-bar { display: flex; gap: 8px; margin-top: 6px; }
+.footer-bar button { flex: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- 로그인 -->
+<div class="card" id="login-card">
+  <div class="header">
+    <div class="title-box">
+      <h1>🌴 오일장 비서</h1>
+    </div>
+  </div>
+  <p style="text-align:center; font-size:14px; color:#555; line-height:1.6; margin:14px 0 20px;">
+    오일장 ID 를 입력하면<br>
+    PC 의 등록 작업을 폰에서 보고 조작할 수 있어요.
+  </p>
+  <div class="input-row">
+    <input type="text" id="input-id" placeholder="오일장 ID" autocomplete="off">
+    <button class="btn" onclick="doLogin()">시작</button>
+  </div>
+</div>
+
+<!-- 메인 -->
+<div id="main-view" style="display:none;">
+
+  <div class="header">
+    <div class="title-box">
+      <h1>🌴 오일장 비서</h1>
+    </div>
+    <div id="userDisplay"></div>
+    <div class="pc-badge">
+      <span class="dot offline" id="pc-dot"></span>
+      <span id="pc-label">PC 신호 없음</span>
+    </div>
+  </div>
+
+  <!-- 매물 목록 (밝은 카드 — 등록 시작 버튼이 이 안에 들어옴) -->
+  <div class="card bright">
+    <div class="section-title">📋 매물 목록 — 체크하면 등록 대상</div>
+    <button class="btn fullwidth yellow" id="btn-refresh" onclick="doRefresh()"
+            style="margin-bottom:10px;">
+      📋 PC 에서 매물 불러오기
+    </button>
+    <div id="listings" class="listings">
+      <p style="text-align:center; color:#888; padding:24px 0;">
+        아직 매물이 없어요.<br>위 "📋 PC 에서 매물 불러오기" 버튼을 눌러주세요.
+      </p>
+    </div>
+    <div class="summary" id="summary">체크: <b>0개</b> / 전체 0개</div>
+    <!-- 등록 시작 / 중지 토글 (등록 중엔 중지 라벨로) -->
+    <button class="btn fullwidth" id="btn-start-stop" onclick="onStartStopClick()"
+            style="margin-top:8px;">
+      🚀 선택 매물 등록 시작
+    </button>
+  </div>
+
+  <!-- 진행 + 로그 통합 -->
+  <div class="card">
+    <div class="section-title">📜 진행 / 로그</div>
+    <div id="status-mini" class="progress-mini" style="display:none;">
+      <span id="status-mini-msg">대기 중</span>
+      <progress id="status-mini-progress" value="0" max="100"></progress>
+      <span id="status-mini-counter">0/0</span>
+    </div>
+    <div id="log" class="log">대기 중...</div>
+  </div>
+
+  <!-- 옵션 -->
+  <div class="card">
+    <div class="section-title">⚙️ 옵션</div>
+    <div class="options-row">
+      <label>
+        <input type="checkbox" id="opt-delete-old" checked>
+        등록 후 옛 매물 자동 삭제
+      </label>
+    </div>
+    <div class="retry-row">
+      <span>실패 시 재시도: <b id="retry-label">2</b>회</span>
+      <input type="range" id="opt-retry" min="0" max="2" value="2"
+             oninput="document.getElementById('retry-label').textContent=this.value">
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <button class="btn ghost" onclick="doLogout()">로그아웃</button>
+  </div>
+
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getDatabase, ref, onValue, set, query, limitToLast }
+  from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDgGrQxVz7m271sC0Tif9AiidlkFRsqyzU",
+  authDomain: "oiljang-firebase.firebaseapp.com",
+  databaseURL: "https://oiljang-firebase-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "oiljang-firebase",
+  storageBucket: "oiljang-firebase.firebasestorage.app",
+  messagingSenderId: "26314503296",
+  appId: "1:26314503296:web:ab993737b5d8db863c2265"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+let userId = null;
+let listenersAttached = false;
+let listingsCache = [];
+let selectedSet = new Set();
+let isBgRunning = false;
+let lastPresenceTs = 0;
+
+// PC 신호 — PC 가 20초마다 push 하는 presence timestamp 기준
+function updatePcSignal() {
+  const ageSec = (Date.now() - lastPresenceTs) / 1000;
+  const online = lastPresenceTs > 0 && ageSec < 60;  // 60초 이내 = online (PC 20초 주기 + 여유)
+  document.getElementById('pc-dot').className = 'dot ' + (online ? 'online' : 'offline');
+  document.getElementById('pc-label').textContent = online ? 'PC 연결 됨' : 'PC 신호 없음';
+}
+setInterval(updatePcSignal, 5000);
+
+// 익명 로그인
+window.__authReady = new Promise((resolve) => {
+  let resolved = false;
+  onAuthStateChanged(auth, async (user) => {
+    if (user) { if (!resolved) { resolved = true; resolve(); } }
+    else { try { await signInAnonymously(auth); } catch (e) {} }
+  });
+});
+
+window.addEventListener('DOMContentLoaded', async () => {
+  await window.__authReady;
+  const saved = localStorage.getItem('oiljang_auto_id');
+  if (saved) { userId = saved; showMain(); attachListeners(); }
+});
+
+function showToast(msg, ms=2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+window.doLogin = async function () {
+  const id = document.getElementById('input-id').value.trim();
+  if (!id) { showToast('오일장 ID 를 입력해주세요'); return; }
+  await window.__authReady;
+  userId = id;
+  localStorage.setItem('oiljang_auto_id', id);
+  showMain();
+  attachListeners();
+};
+
+window.doLogout = function () {
+  listenersAttached = false;
+  selectedSet = new Set();
+  listingsCache = [];
+  localStorage.removeItem('oiljang_auto_id');
+  userId = null;
+  document.getElementById('login-card').style.display = 'block';
+  document.getElementById('main-view').style.display = 'none';
+};
+
+function showMain() {
+  document.getElementById('login-card').style.display = 'none';
+  document.getElementById('main-view').style.display = 'block';
+  document.getElementById('userDisplay').textContent = userId + ' 님';
+}
+
+function attachListeners() {
+  if (listenersAttached || !userId) return;
+  onValue(ref(db, `users/${userId}/auto/listings`), (snap) => {
+    listingsCache = snap.val() || [];
+    renderListings();
+    // 새로고침 진행 중이었을 때만 해제 (페이지 로드 시 자동 fire 와 구분)
+    if (isRefreshingUI) {
+      clearTimeout(refreshTimeout);
+      setRefreshingUI(false);
+    }
+  });
+  onValue(ref(db, `users/${userId}/auto/status`), (snap) => {
+    const st = snap.val() || {};
+    renderStatus(st);
+    // 매물 불러오기 결과 메시지 감지 → spinner 해제 (log silent fail 대비 fallback)
+    if (isRefreshingUI && st.message) {
+      const m = st.message;
+      if (m.includes('동기화 완료') || m.includes('새로고침 실패') || m.includes('새로고침 예외')) {
+        clearTimeout(refreshTimeout);
+        setRefreshingUI(false);
+      }
+    }
+  });
+  // log 는 fetch polling 으로 — onValue 가 일부 fire 누락하는 케이스 회피 (메인 비서앱 패턴)
+  startLogPolling();
+  onValue(ref(db, `users/${userId}/auto/selected`), (snap) => {
+    const sel = snap.val() || [];
+    selectedSet = new Set(sel.map(String));
+    renderListings();
+    updateSummary();
+  });
+  // PC heartbeat — 20초마다 timestamp 갱신
+  onValue(ref(db, `users/${userId}/auto/presence/timestamp`), (snap) => {
+    const ts = snap.val();
+    if (typeof ts === 'number') {
+      lastPresenceTs = ts;
+      updatePcSignal();
+    }
+  });
+  listenersAttached = true;
+}
+
+function renderListings() {
+  const root = document.getElementById('listings');
+  const arr = Array.isArray(listingsCache) ? listingsCache : Object.values(listingsCache);
+  if (!arr || arr.length === 0) {
+    root.innerHTML = `<p style="text-align:center; color:#888; padding:24px 0;">
+      아직 매물이 없어요.<br>PC 에서 "매물 불러오기" 를 먼저 누르세요.</p>`;
+    updateSummary();
+    return;
+  }
+  // 진행중 / 보류 각자 별도로 거꾸로 번호 (오일장 사이트 각 탭 번호와 일치)
+  const activeTotal = arr.filter(l => l.status !== '보류').length;
+  const heldTotal = arr.filter(l => l.status === '보류').length;
+  let activeSeen = 0, heldSeen = 0;
+  const inner = arr.map((l, i) => {
+    const num = String(l.num);
+    const checked = selectedSet.has(num) ? 'checked' : '';
+    let idxNum;
+    if (l.status === '보류') {
+      heldSeen++;
+      idxNum = heldTotal - heldSeen + 1;
+    } else {
+      activeSeen++;
+      idxNum = activeTotal - activeSeen + 1;
+    }
+    return `
+      <div class="matter">
+        <span class="idx">${idxNum}</span>
+        <input type="checkbox" data-num="${num}" ${checked} ${isBgRunning ? 'disabled' : ''}
+               onchange="toggleSelect('${num}', this.checked)">
+        <span class="name">${escapeHtml(l.name || '(이름 없음)')}</span>
+        <span class="badge ${l.status === '보류' ? '보류' : '진행중'}">${l.status || ''}</span>
+      </div>
+    `;
+  }).join('');
+  root.innerHTML = `<div class="listings-inner">${inner}</div>`;
+  updateSummary();
+}
+
+function updateSummary() {
+  const arr = Array.isArray(listingsCache) ? listingsCache : Object.values(listingsCache);
+  const total = (arr || []).length;
+  // 매물 목록에 실제로 존재하는 num 만 카운트 (옛 stale 선택 거름)
+  const validNums = new Set((arr || []).map(l => String(l.num)));
+  const valid = [...selectedSet].filter(n => validNums.has(n));
+  const selCount = valid.length;
+  document.getElementById('summary').innerHTML = `체크: <b>${selCount}개</b> / 전체 ${total}개`;
+  // 통합 등록/중지 토글 버튼 라벨 갱신
+  updateStartStopBtn();
+}
+
+window.toggleSelect = async function(num, checked) {
+  if (isBgRunning) return;
+  if (checked) selectedSet.add(num);
+  else selectedSet.delete(num);
+  try { await set(ref(db, `users/${userId}/auto/selected`), Array.from(selectedSet)); }
+  catch (e) { showToast('동기화 실패'); }
+  updateSummary();
+};
+
+function renderStatus(status) {
+  const msg = status.message || '';
+  const total = parseInt(status.total || 0);
+  const done = parseInt(status.done || 0);
+
+  const wasRunning = isBgRunning;
+  isBgRunning = total > 0 && done < total && !(msg.includes('완료'));
+
+  // status-mini 갱신 (진행 중이거나 완료 메시지 있을 때만 표시)
+  const mini = document.getElementById('status-mini');
+  if (msg || total > 0) {
+    mini.style.display = 'flex';
+    document.getElementById('status-mini-msg').textContent = msg || '대기 중';
+    const pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+    document.getElementById('status-mini-progress').value = pct;
+    document.getElementById('status-mini-progress').max = 100;
+    document.getElementById('status-mini-counter').textContent = `${done}/${total}`;
+  } else {
+    mini.style.display = 'none';
+  }
+
+  // 등록/중지 토글 버튼 라벨 갱신
+  updateStartStopBtn();
+
+  if (wasRunning !== isBgRunning) {
+    renderListings();
+    updateSummary();
+  }
+}
+
+function updateStartStopBtn() {
+  const btn = document.getElementById('btn-start-stop');
+  if (!btn) return;
+  if (isBgRunning) {
+    btn.textContent = '🛑 다음 매물부터 중지';
+    btn.classList.add('danger');
+    btn.disabled = false;
+  } else {
+    // summary 와 동일하게 validNums 필터 — stale 선택 거름
+    const arr = Array.isArray(listingsCache) ? listingsCache : Object.values(listingsCache);
+    const validNums = new Set((arr || []).map(l => String(l.num)));
+    const sel = [...selectedSet].filter(n => validNums.has(n)).length;
+    btn.textContent = `🚀 선택 매물 ${sel}개 등록 시작`;
+    btn.classList.remove('danger');
+    btn.disabled = sel === 0;
+  }
+}
+
+window.onStartStopClick = function() {
+  if (isBgRunning) doStop();
+  else doStart();
+};
+
+// 메인 비서앱 패턴 — onValue 가 일부 fire 누락하는 케이스 회피 위해 3초 polling
+let _logPollTimer = null;
+async function pollLogs() {
+  if (!userId || !auth.currentUser) return;
+  try {
+    const idToken = await auth.currentUser.getIdToken();
+    const url = `https://oiljang-firebase-default-rtdb.asia-southeast1.firebasedatabase.app/users/${userId}/auto/log.json?auth=${idToken}`;
+    const r = await fetch(url);
+    if (!r.ok) return;
+    const data = await r.json();
+    let items = [];
+    if (data) {
+      items = Array.isArray(data) ? data : Object.values(data);
+      items.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      items = items.slice(-100);
+    }
+    renderLog(items);
+    if (isRefreshingUI && items.length > 0) {
+      const last = (items[items.length - 1].message || '');
+      if (last.includes('폰 동기화 완료') ||
+          last.includes('새로고침 실패') ||
+          last.includes('새로고침 예외')) {
+        clearTimeout(refreshTimeout);
+        setRefreshingUI(false);
+      }
+    }
+  } catch (e) {}
+}
+function startLogPolling() {
+  if (_logPollTimer) clearInterval(_logPollTimer);
+  pollLogs();  // 즉시 1회
+  _logPollTimer = setInterval(pollLogs, 3000);  // 3초마다
+}
+
+function renderLog(items) {
+  const root = document.getElementById('log');
+  if (!items || items.length === 0) {
+    root.textContent = '대기 중...';
+    return;
+  }
+  // 각 메시지를 별도 div 로 — 한 줄로 합쳐지지 않도록
+  root.innerHTML = items.map(i =>
+    `<div class="log-line">${escapeHtml(i.message || '')}</div>`
+  ).join('');
+  root.scrollTop = root.scrollHeight;
+}
+
+// 명령 종류별 in-flight lock — 한 클릭에 onClick 이 두 번 fire 되어도 한 번만 실제 set
+const _inFlight = { start: false, stop: false, refresh: false };
+function _withLock(name, fn) {
+  if (_inFlight[name]) { showToast('이미 처리 중...'); return; }
+  _inFlight[name] = true;
+  fn().finally(() => {
+    setTimeout(() => { _inFlight[name] = false; }, 3000);  // 3초 후 다음 진짜 클릭 허용
+  });
+}
+
+window.doStart = function() { _withLock('start', async () => {
+  if (selectedSet.size === 0) { showToast('매물을 먼저 체크해주세요'); return; }
+  if (isBgRunning) { showToast('이미 진행 중이에요'); return; }
+  // 즉시 진행 중으로 표시 — PC 응답 안 기다리고 lock
+  isBgRunning = true;
+  updateStartStopBtn();
+  const retry = parseInt(document.getElementById('opt-retry').value);
+  const deleteOld = document.getElementById('opt-delete-old').checked;
+  try {
+    await set(ref(db, `users/${userId}/auto/command`), {
+      type: 'start', active: true, retry: retry, delete_old: deleteOld,
+      timestamp: { '.sv': 'timestamp' }
+    });
+    showToast(`🚀 PC 에 시작 명령 — ${selectedSet.size}개 매물`);
+  } catch (e) {
+    showToast('전송 실패: ' + e.message);
+    isBgRunning = false;
+    updateStartStopBtn();
+  }
+});};
+
+window.doStop = function() { _withLock('stop', async () => {
+  try {
+    await set(ref(db, `users/${userId}/auto/command`), {
+      type: 'stop', active: true, timestamp: { '.sv': 'timestamp' }
+    });
+    showToast('🛑 중지 명령 전송');
+  } catch (e) { showToast('실패: ' + e.message); }
+});};
+
+let refreshTimeout = null;
+let isRefreshingUI = false;
+function setRefreshingUI(on) {
+  const list = document.getElementById('listings');
+  const btn = document.getElementById('btn-refresh');
+  if (on) {
+    isRefreshingUI = true;
+    // 매물 목록 영역 통째로 spinner 박스로 교체 — 확실한 시각 변화
+    // 매물에 변동 없으면 자동 종료가 안 됨 → 사용자가 ✕ 눌러야 함 (안내 문구로 명시)
+    list.innerHTML = `
+      <div class="refresh-overlay">
+        <div class="spin">🔄</div>
+        <div class="msg">PC 에서 매물 불러오는 중...</div>
+        <div class="sub">(30~60초 소요)</div>
+        <div class="sub" style="font-size:12px; color:#888; margin-top:6px;">
+          ⚠️ 매물에 변동 없으면 자동 종료 안 됨<br>아래 ✕ 취소를 눌러주세요
+        </div>
+        <button type="button" class="btn danger" onclick="cancelRefresh()"
+                style="margin-top:8px; padding:10px 26px; font-size:14px; font-weight:700;">
+          ✕ 취소
+        </button>
+      </div>`;
+    btn.disabled = true;
+    btn.textContent = '🔄 매물 불러오는 중...';
+  } else {
+    isRefreshingUI = false;
+    btn.disabled = false;
+    btn.textContent = '📋 PC 에서 매물 불러오기';
+    // listings 안 spinner 는 renderListings 가 새 매물로 알아서 교체
+  }
+}
+
+window.cancelRefresh = function() {
+  // 폰 측에서 spinner 만 해제 — PC 작업은 계속 진행 (백그라운드)
+  // 매물 목록 표시 복원 위해 renderListings 호출
+  clearTimeout(refreshTimeout);
+  setRefreshingUI(false);
+  renderListings();  // 옛 매물 다시 표시 (PC 가 push 끝나면 자동 갱신)
+  showToast('취소됨 (PC 작업은 계속 진행 중)');
+};
+
+window.doRefresh = function() { _withLock('refresh', async () => {
+  if (isBgRunning) { showToast('등록 진행 중 — 매물 불러오기 안 됨'); return; }
+  if (isRefreshingUI) { showToast('이미 불러오는 중'); return; }
+  setRefreshingUI(true);
+  // 안전장치 — 90초 후 자동 해제 (PC 에서 실패해도 UI 풀리도록)
+  clearTimeout(refreshTimeout);
+  refreshTimeout = setTimeout(() => setRefreshingUI(false), 90000);
+  try {
+    await set(ref(db, `users/${userId}/auto/command`), {
+      type: 'refresh', active: true, timestamp: { '.sv': 'timestamp' }
+    });
+    showToast('📋 PC 에 매물 불러오기 요청 (30~60초)');
+  } catch (e) {
+    showToast('실패: ' + e.message);
+    clearTimeout(refreshTimeout);
+    setRefreshingUI(false);
+  }
+});};
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+
+</body>
+</html>
