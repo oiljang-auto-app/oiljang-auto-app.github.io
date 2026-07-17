@@ -718,5 +718,14 @@ function escapeHtml(s) {
 }
 </script>
 
+<script>
+  // 서비스워커 등록 — 크롬/삼성인터넷 "앱 설치" 조건 충족 + 네트워크 우선 캐시
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+
 </body>
 </html>
